@@ -1,0 +1,20 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+
+hooks {
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+      }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = new Command {
+          argv = List("npm", "exec", "--offline", "--", "commitlint", "--edit", "{{commit_msg_file}}")
+        }
+      }
+    }
+  }
+}

@@ -19,20 +19,56 @@
 
 ## Стек
 
-- Разное
+- Бекенд — Go и `net/http`.
+- Фронтенд — React, TypeScript и Vite.
+- Контракт API — TypeSpec и OpenAPI 3.0. Клиентский SDK генерируется через OpenAPI Generator `typescript-fetch`.
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+Установите GNU Make и mise `2026.11.16`. Версии Go, Node.js, npm, Java и инструментов проверок указаны в `mise.toml`. `make install` устанавливает инструменты и через хук mise `postinstall` готовит зависимости. [Релиз mise](https://github.com/jdx/mise/releases/tag/v2026.11.16)
 
 ```bash
 git clone https://github.com/BuzinD/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+make install
+make hooks
 ```
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Список команд доступен через `make help`. Фронтенд работает на `http://127.0.0.1:5173`, API слушает `127.0.0.1:8080`.
+
+```bash
+make start
+make status
+make logs
+make stop
+```
+
+Vite отправляет запросы `/api` на адрес, указанный в `API_URL`. Страница показывает состояние сервера по ответу `GET /api/health`.
+
+`make build` сохраняет Go-бинарник в `dist/server`, а сборку фронтенда в `frontend/dist/`. Предпросмотр фронтенда доступен по адресу `http://127.0.0.1:4173`.
+
+```bash
+make build
+make preview
+```
+
+После изменения `contract/main.tsp` обновите OpenAPI, Go-код и TypeScript SDK командой `make generate`.
+
+## Проверки
+
+`make check` запускает `mise run check` из корня проекта. Ту же задачу mise выполняют хук `pre-push` и GitHub Actions при каждом push. Хук `commit-msg` проверяет формат Conventional Commits.
+
+| Команда | Проверка |
+| --- | --- |
+| `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
+| `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml`. |
+| `make typecheck` | Типы фронтенда через `tsc -b`. |
+| `make test` | `GET /api/health` возвращает `200` и JSON `{"status":"ok"}`. |
+| `make build` | Go-сервер и фронтенд собираются. Сборка фронтенда включает проверку типов. |
+
+Чтобы применить форматирование фронтенда, выполните `make format`.
 
 ---
 

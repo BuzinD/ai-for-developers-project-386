@@ -1,0 +1,75 @@
+[settings]
+experimental = true
+
+[tools]
+go = "1.27.0"
+node = "24.15.0"
+npm = "12.2.0"
+java = "temurin-25.0.5.1+2.0.LTS"
+golangci-lint = "2.15.0"
+jactionlint = "2.7.0"
+shellcheck = "0.11.0"
+hk = "2.14.0"
+pitchfork = "2.36.0"
+
+[env]
+API_ADDR = "127.0.0.1:8080"
+API_URL = "http://127.0.0.1:8080"
+
+[hooks]
+postinstall = { task = "deps" }
+
+[tasks.deps]
+description = "Install npm and Go dependencies"
+run = ["npm ci", "go mod download"]
+
+[tasks.generate]
+description = "Regenerate OpenAPI, the Go API, and the TypeScript SDK"
+run = "bash scripts/generate-api.sh write"
+
+[tasks."generate:check"]
+description = "Check that API artifacts match the TypeSpec contract"
+run = "bash scripts/generate-api.sh check"
+
+[tasks.lint]
+description = "Lint Go, frontend sources, and the project workflow"
+run = [
+  "golangci-lint run ./...",
+  "npm run lint --workspace frontend",
+  "shellcheck scripts/generate-api.sh",
+  "jactionlint .github/workflows/check.yml",
+]
+
+[tasks.typecheck]
+description = "Check frontend TypeScript types"
+run = "npm run typecheck --workspace frontend"
+
+[tasks.test]
+description = "Run the Go HTTP smoke test"
+run = "go test -count=1 ./..."
+
+[tasks.build]
+description = "Build the Go server and type-check and build the frontend"
+run = [
+  "go build -o dist/server ./backend/cmd/server",
+  "npm run build --workspace frontend",
+]
+
+[tasks.check]
+description = "Check generated API code, lint, test, and build the project"
+run = [
+  { task = "generate:check" },
+  { task = "lint" },
+  { task = "test" },
+  { task = "build" },
+]
+
+[daemons.api]
+init = "go build -o dist/server ./backend/cmd/server"
+run = "exec ./dist/server"
+ready_port = 8080
+
+[daemons.web]
+depends = ["api"]
+run = "cd frontend && exec ../node_modules/.bin/vite"
+ready_port = 5173
