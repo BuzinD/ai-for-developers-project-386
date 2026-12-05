@@ -1,0 +1,64 @@
+.event-type-form {
+  margin-top: 1.5rem;
+}
+
+.event-type-fields {
+  display: grid;
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.event-type-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.event-type-field label {
+  font-weight: 650;
+}
+
+.event-type-field input,
+.event-type-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #929eb7;
+  border-radius: 0.5rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.event-type-field textarea {
+  resize: vertical;
+}
+
+.event-type-field input:focus-visible,
+.event-type-field textarea:focus-visible {
+  outline: 2px solid #2549a4;
+  outline-offset: 2px;
+}
+
+.event-type-field span {
+  color: #475471;
+  font-size: 0.875rem;
+}
+
+.event-type-form p[role='alert'] {
+  color: #9c2525;
+}
+
+.event-type-submit {
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.event-type-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

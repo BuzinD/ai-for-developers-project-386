@@ -14,6 +14,21 @@
 
 import * as runtime from '../runtime';
 import {
+    type CreateEventTypeInput,
+    CreateEventTypeInputFromJSON,
+    CreateEventTypeInputToJSON,
+} from '../models/CreateEventTypeInput';
+import {
+    type ErrorResponse,
+    ErrorResponseFromJSON,
+    ErrorResponseToJSON,
+} from '../models/ErrorResponse';
+import {
+    type EventType,
+    EventTypeFromJSON,
+    EventTypeToJSON,
+} from '../models/EventType';
+import {
     type EventTypeCatalog,
     EventTypeCatalogFromJSON,
     EventTypeCatalogToJSON,
@@ -24,10 +39,62 @@ import {
     HealthToJSON,
 } from '../models/Health';
 
+export interface CreateEventTypeRequest {
+    /**
+     * 
+     */
+    createEventTypeInput: CreateEventTypeInput;
+}
+
 /**
  * 
  */
 export class DefaultApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for createEventType without sending the request
+     */
+    async createEventTypeRequestOpts(requestParameters: CreateEventTypeRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['createEventTypeInput'] == null) {
+            throw new runtime.RequiredError(
+                'createEventTypeInput',
+                'Required parameter "createEventTypeInput" was null or undefined when calling createEventType().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/admin/event-types`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateEventTypeInputToJSON(requestParameters['createEventTypeInput']),
+        };
+    }
+
+    /**
+     */
+    async createEventTypeRaw(requestParameters: CreateEventTypeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EventType>> {
+        const requestOptions = await this.createEventTypeRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => EventTypeFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createEventType(requestParameters: CreateEventTypeRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EventType> {
+        const response = await this.createEventTypeRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for getHealth without sending the request

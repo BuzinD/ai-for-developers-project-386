@@ -47,6 +47,8 @@ make stop
 
 Главная страница знакомит гостя с сервисом. Ссылка «Записаться на звонок» открывает каталог `/booking`. При запуске в нём доступна «Консультация» длительностью 30 минут. Каталог загружается через `GET /api/event-types`.
 
+Владелец создаёт тип встречи на странице `/admin/event-types/new`. Приложение хранит созданные типы в памяти. После перезапуска в каталоге остаётся исходная «Консультация».
+
 Vite отправляет запросы `/api` на адрес из `API_URL`. Состояние API можно проверить через `GET /api/health`.
 
 `make build` сохраняет Go-бинарник в `dist/server`, а сборку фронтенда в `frontend/dist/`. Предпросмотр фронтенда доступен по адресу `http://127.0.0.1:4173`.
@@ -65,12 +67,18 @@ make preview
 | Команда | Проверка |
 | --- | --- |
 | `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
-| `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml`. |
+| `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml` и `release-please.yml`. |
 | `make typecheck` | Типы фронтенда через `tsc -b`. |
-| `make test` | HTTP-проверки состояния сервера (`GET /api/health`) и каталога (`GET /api/event-types`). |
+| `make test` | HTTP-проверки состояния сервера, каталога и создания типов встреч. |
 | `make build` | Go-сервер и фронтенд собираются. Сборка фронтенда включает проверку типов. |
 
 Чтобы применить форматирование фронтенда, выполните `make format`.
+
+## Релизы
+
+После push в `master` Release Please собирает изменения из Conventional Commits в release PR с новой версией и changelog. После слияния этого PR workflow публикует тег и GitHub Release. [Документация Release Please Action](https://github.com/googleapis/release-please-action)
+
+Workflow использует встроенный `GITHUB_TOKEN`. Для создания release PR в настройках GitHub Actions репозитория разрешите Actions создавать pull requests. Push-проверка запускается после слияния release PR в `master`. [Поведение `GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token)
 
 ---
 

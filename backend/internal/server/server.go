@@ -2,8 +2,11 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
+	"sync"
 
 	"github.com/BuzinD/ai-for-developers-project-386/backend/internal/api"
 	middleware "github.com/oapi-codegen/nethttp-middleware"
@@ -24,13 +27,21 @@ func NewHandler() (http.Handler, error) {
 		}},
 	}
 
-	return api.HandlerWithOptions(api.NewStrictHandler(application, nil), api.StdHTTPServerOptions{
-		Middlewares: []api.MiddlewareFunc{middleware.OapiRequestValidator(spec)},
+	strictHandler := api.NewStrictHandlerWithOptions(application, nil, api.StrictHTTPServerOptions{
+		RequestErrorHandlerFunc: rejectInvalidRequest,
+	})
+	validator := middleware.OapiRequestValidatorWithOptions(spec, &middleware.Options{
+		ErrorHandlerWithOpts: handleValidationError,
+	})
+	return api.HandlerWithOptions(strictHandler, api.StdHTTPServerOptions{
+		Middlewares:      []api.MiddlewareFunc{validator},
+		ErrorHandlerFunc: rejectInvalidRequest,
 	}), nil
 }
 
 type applicationAPI struct {
-	eventTypes []api.EventType
+	eventTypesMu sync.RWMutex
+	eventTypes   []api.EventType
 }
 
 func (*applicationAPI) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {
@@ -38,5 +49,26 @@ func (*applicationAPI) GetHealth(context.Context, api.GetHealthRequestObject) (a
 }
 
 func (app *applicationAPI) ListEventTypes(context.Context, api.ListEventTypesRequestObject) (api.ListEventTypesResponseObject, error) {
-	return api.ListEventTypes200JSONResponse{Items: app.eventTypes}, nil
+	app.eventTypesMu.RLock()
+	defer app.eventTypesMu.RUnlock()
+
+	return api.ListEventTypes200JSONResponse{Items: slices.Clone(app.eventTypes)}, nil
+}
+
+func handleValidationError(_ context.Context, err error, w http.ResponseWriter, r *http.Request, opts middleware.ErrorHandlerOpts) {
+	if opts.StatusCode == http.StatusBadRequest {
+		rejectInvalidRequest(w, r, err)
+		return
+	}
+	http.Error(w, http.StatusText(opts.StatusCode), opts.StatusCode)
+}
+
+func rejectInvalidRequest(w http.ResponseWriter, _ *http.Request, _ error) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusBadRequest)
+	_ = json.NewEncoder(w).Encode(invalidRequest("Проверьте обязательные поля и формат данных."))
+}
+
+func invalidRequest(message string) api.ErrorResponse {
+	return api.ErrorResponse{Code: "invalid_request", Message: message}
 }

@@ -1,9 +1,20 @@
 import BookingCatalog from './BookingCatalog'
+import CreateEventType from './CreateEventType'
 
 const bookingPath = '/booking'
 
 export default function App() {
-  const isBookingPage = window.location.pathname === bookingPath
+  const path = window.location.pathname
+  const isBookingPage = path === bookingPath
+
+  if (path === '/admin/event-types/new') {
+    return (
+      <main className="page">
+        <span className="calendar-mark" aria-hidden="true" />
+        <CreateEventType />
+      </main>
+    )
+  }
 
   return (
     <main className="page">
