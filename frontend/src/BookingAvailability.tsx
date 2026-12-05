@@ -7,6 +7,7 @@ import {
   type ErrorResponse,
   type Slot,
 } from './api/generated'
+import { createCalendarFormatters } from './calendarTime'
 
 type AvailabilityState =
   | { status: 'loading' }
@@ -85,22 +86,7 @@ function CalendarChoices({
   const slot = selection?.slot
   const busy = submission.status === 'submitting' || submission.status === 'refreshing'
   const refreshFailed = submission.status === 'error' && submission.refreshFailed
-  const timeFormat = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: calendar.timeZone,
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-  const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: calendar.timeZone,
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-
-  function formatInterval({ startAt, endAt }: Slot) {
-    return `${dateFormat.format(startAt)}, ${timeFormat.format(startAt)}–${timeFormat.format(endAt)} (МСК)`
-  }
+  const { formatTime, formatInterval } = createCalendarFormatters(calendar.timeZone)
 
   async function refreshAvailability(message: string) {
     setSubmission({ status: 'refreshing', message })
@@ -187,7 +173,7 @@ function CalendarChoices({
               setSubmission({ status: 'editing' })
             }}
           >
-            {timeFormat.format(availableSlot.startAt)}
+            {formatTime(availableSlot.startAt)}
           </button>
         ))}
         {day.slots.length === 0 && <p role="status">На этот день свободных слотов нет.</p>}

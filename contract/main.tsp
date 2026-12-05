@@ -4,6 +4,7 @@ import "./availability.tsp";
 import "./create-booking.tsp";
 import "./create-event-type.tsp";
 import "./errors.tsp";
+import "./upcoming-bookings.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;

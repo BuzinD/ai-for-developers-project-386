@@ -53,6 +53,11 @@ import {
     HealthFromJSON,
     HealthToJSON,
 } from '../models/Health';
+import {
+    type UpcomingBookings,
+    UpcomingBookingsFromJSON,
+    UpcomingBookingsToJSON,
+} from '../models/UpcomingBookings';
 
 export interface CreateBookingRequest {
     /**
@@ -280,6 +285,41 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async listEventTypes(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EventTypeCatalog> {
         const response = await this.listEventTypesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listUpcomingBookings without sending the request
+     */
+    async listUpcomingBookingsRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/admin/bookings`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async listUpcomingBookingsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<UpcomingBookings>> {
+        const requestOptions = await this.listUpcomingBookingsRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => UpcomingBookingsFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async listUpcomingBookings(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<UpcomingBookings> {
+        const response = await this.listUpcomingBookingsRaw(initOverrides);
         return await response.value();
     }
 

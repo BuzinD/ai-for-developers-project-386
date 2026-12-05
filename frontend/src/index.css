@@ -87,9 +87,19 @@ h1 {
   background: #193881;
 }
 
-.page-link:focus-visible {
+.page-link:focus-visible,
+.page-secondary-link:focus-visible {
   outline: 2px solid #2549a4;
   outline-offset: 4px;
+}
+
+.page-secondary-link {
+  display: block;
+  width: fit-content;
+  margin-top: 1.25rem;
+  color: #2449a6;
+  font-weight: 650;
+  text-underline-offset: 0.1875rem;
 }
 
 .event-types {
@@ -228,4 +238,46 @@ h1 {
 .calendar-choice:disabled {
   opacity: 0.65;
   cursor: default;
+}
+
+.upcoming-bookings {
+  display: grid;
+  gap: 0.875rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-booking {
+  padding: 1.25rem;
+  border: 1px solid #dfe5f1;
+  border-radius: 0.875rem;
+  background: #f7f9ff;
+  overflow-wrap: anywhere;
+}
+
+.upcoming-booking h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.upcoming-booking p {
+  max-width: none;
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+}
+
+.upcoming-booking dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.upcoming-booking dt {
+  font-weight: 650;
+}
+
+.upcoming-booking dd {
+  margin: 0;
 }

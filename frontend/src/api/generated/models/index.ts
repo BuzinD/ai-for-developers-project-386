@@ -10,3 +10,5 @@ export * from './EventType';
 export * from './EventTypeCatalog';
 export * from './Health';
 export * from './Slot';
+export * from './UpcomingBooking';
+export * from './UpcomingBookings';
