@@ -1,3 +1,5 @@
+import "./availability.tsp";
+import "./errors.tsp";
 import "@typespec/http";
 import "@typespec/openapi";
 
