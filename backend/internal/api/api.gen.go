@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/oapi-codegen/runtime"
@@ -34,6 +35,28 @@ func (e HealthStatus) Valid() bool {
 		return false
 	}
 }
+
+// Availability defines model for Availability.
+type Availability struct {
+	Days     []AvailabilityDay `json:"days"`
+	TimeZone string            `json:"timeZone"`
+
+	// WindowEndExclusive Calendar date in the owner's time zone, formatted as YYYY-MM-DD.
+	WindowEndExclusive CalendarDate `json:"windowEndExclusive"`
+
+	// WindowStart Calendar date in the owner's time zone, formatted as YYYY-MM-DD.
+	WindowStart CalendarDate `json:"windowStart"`
+}
+
+// AvailabilityDay defines model for AvailabilityDay.
+type AvailabilityDay struct {
+	// Date Calendar date in the owner's time zone, formatted as YYYY-MM-DD.
+	Date  CalendarDate `json:"date"`
+	Slots []Slot       `json:"slots"`
+}
+
+// CalendarDate Calendar date in the owner's time zone, formatted as YYYY-MM-DD.
+type CalendarDate = string
 
 // CreateEventTypeInput defines model for CreateEventTypeInput.
 type CreateEventTypeInput struct {
@@ -73,6 +96,12 @@ type Health struct {
 // HealthStatus defines model for Health.Status.
 type HealthStatus string
 
+// Slot defines model for Slot.
+type Slot struct {
+	EndAt   time.Time `json:"endAt"`
+	StartAt time.Time `json:"startAt"`
+}
+
 // CreateEventTypeJSONRequestBody defines body for CreateEventType for application/json ContentType.
 type CreateEventTypeJSONRequestBody = CreateEventTypeInput
 
@@ -84,6 +113,9 @@ type ServerInterface interface {
 
 	// (GET /api/event-types)
 	ListEventTypes(w http.ResponseWriter, r *http.Request)
+
+	// (GET /api/event-types/{eventTypeId}/slots)
+	GetAvailability(w http.ResponseWriter, r *http.Request, eventTypeId string)
 
 	// (GET /api/health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
@@ -117,6 +149,32 @@ func (siw *ServerInterfaceWrapper) ListEventTypes(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ListEventTypes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAvailability operation middleware
+func (siw *ServerInterfaceWrapper) GetAvailability(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "eventTypeId" -------------
+	var eventTypeId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "eventTypeId", r.PathValue("eventTypeId"), &eventTypeId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "eventTypeId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAvailability(w, r, eventTypeId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -262,6 +320,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/admin/event-types", wrapper.CreateEventType)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/event-types", wrapper.ListEventTypes)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/event-types/{eventTypeId}/slots", wrapper.GetAvailability)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/health", wrapper.GetHealth)
 
 	return m
@@ -338,6 +397,42 @@ func (response ListEventTypes200JSONResponse) VisitListEventTypesResponse(w http
 	return err
 }
 
+type GetAvailabilityRequestObject struct {
+	EventTypeId string `json:"eventTypeId"`
+}
+
+type GetAvailabilityResponseObject interface {
+	VisitGetAvailabilityResponse(w http.ResponseWriter) error
+}
+
+type GetAvailability200JSONResponse Availability
+
+func (response GetAvailability200JSONResponse) VisitGetAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAvailability404JSONResponse ErrorResponse
+
+func (response GetAvailability404JSONResponse) VisitGetAvailabilityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetHealthRequestObject struct {
 }
 
@@ -367,6 +462,9 @@ type StrictServerInterface interface {
 
 	// (GET /api/event-types)
 	ListEventTypes(ctx context.Context, request ListEventTypesRequestObject) (ListEventTypesResponseObject, error)
+
+	// (GET /api/event-types/{eventTypeId}/slots)
+	GetAvailability(ctx context.Context, request GetAvailabilityRequestObject) (GetAvailabilityResponseObject, error)
 
 	// (GET /api/health)
 	GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error)
@@ -469,6 +567,32 @@ func (sh *strictHandler) ListEventTypes(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
+// GetAvailability operation middleware
+func (sh *strictHandler) GetAvailability(w http.ResponseWriter, r *http.Request, eventTypeId string) {
+	var request GetAvailabilityRequestObject
+
+	request.EventTypeId = eventTypeId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetAvailability(ctx, request.(GetAvailabilityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAvailability")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAvailabilityResponseObject); ok {
+		if err := validResponse.VisitGetAvailabilityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetHealth operation middleware
 func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
 	var request GetHealthRequestObject
@@ -498,18 +622,23 @@ func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"rTlUbePoJDlrh+FjuWzG5ScUunnh+UbdbP4eAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

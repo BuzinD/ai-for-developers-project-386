@@ -1,8 +1,9 @@
 import "@typespec/http";
 import "@typespec/openapi";
-
+import "./availability.tsp";
 import "./create-event-type.tsp";
 import "./errors.tsp";
+
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 

@@ -1,5 +1,3 @@
-import "@typespec/http";
-
 namespace CallCalendar;
 
 @error

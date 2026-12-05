@@ -100,17 +100,32 @@ h1 {
   list-style: none;
 }
 
-.event-type {
+.event-type a {
+  display: block;
   padding: 1.25rem;
   border: 1px solid #dfe5f1;
   border-radius: 0.875rem;
   background: #f7f9ff;
+  color: inherit;
   overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.event-type a:hover {
+  border-color: #2449a6;
+}
+
+.event-type a:focus-visible {
+  outline: 2px solid #2549a4;
+  outline-offset: 2px;
 }
 
 .event-type h2 {
   margin: 0;
+  color: #2449a6;
   font-size: 1.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
 }
 
 .event-type p {
@@ -122,4 +137,44 @@ h1 {
 .event-type-duration {
   color: #2449a6;
   font-weight: 650;
+}
+
+.booking-calendar {
+  margin: 1.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.calendar-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.calendar-choices p {
+  margin: 0;
+}
+
+.calendar-choice {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #dfe5f1;
+  border-radius: 0.5rem;
+  background: #f7f9ff;
+  color: #2449a6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar-choice:hover {
+  background: #e8eeff;
+}
+
+.calendar-choice[aria-pressed='true'] {
+  border-color: #2549a4;
+  background: #2549a4;
+  color: #fff;
+}
+
+.calendar-choice:focus-visible {
+  outline: 2px solid #2549a4;
+  outline-offset: 2px;
 }

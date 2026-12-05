@@ -1,3 +1,4 @@
+import BookingAvailability from './BookingAvailability'
 import BookingCatalog from './BookingCatalog'
 import CreateEventType from './CreateEventType'
 
@@ -6,6 +7,7 @@ const bookingPath = '/booking'
 export default function App() {
   const path = window.location.pathname
   const isBookingPage = path === bookingPath
+  const eventTypeId = readEventTypeId(path)
 
   if (path === '/admin/event-types/new') {
     return (
@@ -20,7 +22,14 @@ export default function App() {
     <main className="page">
       <span className="calendar-mark" aria-hidden="true" />
       <h1>Запись на звонок</h1>
-      {isBookingPage ? (
+      {eventTypeId ? (
+        <>
+          <BookingAvailability key={eventTypeId} eventTypeId={eventTypeId} />
+          <a className="page-link" href={bookingPath}>
+            К типам встреч
+          </a>
+        </>
+      ) : isBookingPage ? (
         <>
           <BookingCatalog />
           <a className="page-link" href="/">
@@ -37,4 +46,14 @@ export default function App() {
       )}
     </main>
   )
+}
+
+function readEventTypeId(pathname: string) {
+  const segment = /^\/booking\/([^/]+)\/?$/.exec(pathname)?.[1]
+  if (!segment) return
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
 }

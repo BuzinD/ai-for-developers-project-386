@@ -44,11 +44,16 @@ export default function BookingCatalog() {
     <ul className="event-types" aria-label="Типы встреч">
       {catalog.items.map((eventType) => (
         <li className="event-type" key={eventType.id}>
-          <h2>{eventType.name}</h2>
-          <p>{eventType.description}</p>
-          <span className="event-type-duration">
-            {durationFormat.format(eventType.durationMinutes)}
-          </span>
+          <a
+            href={`/booking/${encodeURIComponent(eventType.id)}`}
+            aria-labelledby={`event-type-${eventType.id}`}
+          >
+            <h2 id={`event-type-${eventType.id}`}>{eventType.name}</h2>
+            <p>{eventType.description}</p>
+            <span className="event-type-duration">
+              {durationFormat.format(eventType.durationMinutes)}
+            </span>
+          </a>
         </li>
       ))}
     </ul>

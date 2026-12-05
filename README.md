@@ -69,7 +69,7 @@ make preview
 | `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
 | `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml` и `release-please.yml`. |
 | `make typecheck` | Типы фронтенда через `tsc -b`. |
-| `make test` | HTTP-проверки состояния сервера, каталога и создания типов встреч. |
+| `make test` | HTTP-проверки состояния сервера, каталога, создания типов встреч и свободных слотов. |
 | `make build` | Go-сервер и фронтенд собираются. Сборка фронтенда включает проверку типов. |
 
 Чтобы применить форматирование фронтенда, выполните `make format`.
