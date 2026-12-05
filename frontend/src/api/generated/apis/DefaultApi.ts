@@ -14,6 +14,11 @@
 
 import * as runtime from '../runtime';
 import {
+    type EventTypeCatalog,
+    EventTypeCatalogFromJSON,
+    EventTypeCatalogToJSON,
+} from '../models/EventTypeCatalog';
+import {
     type Health,
     HealthFromJSON,
     HealthToJSON,
@@ -56,6 +61,41 @@ export class DefaultApi extends runtime.BaseAPI {
      */
     async getHealth(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Health> {
         const response = await this.getHealthRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Creates request options for listEventTypes without sending the request
+     */
+    async listEventTypesRequestOpts(): Promise<runtime.RequestOpts> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+
+        let urlPath = `/api/event-types`;
+
+        return {
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        };
+    }
+
+    /**
+     */
+    async listEventTypesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<EventTypeCatalog>> {
+        const requestOptions = await this.listEventTypesRequestOpts();
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => EventTypeCatalogFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async listEventTypes(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<EventTypeCatalog> {
+        const response = await this.listEventTypesRaw(initOverrides);
         return await response.value();
     }
 

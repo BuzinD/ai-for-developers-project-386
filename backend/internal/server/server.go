@@ -15,13 +15,28 @@ func NewHandler() (http.Handler, error) {
 		return nil, fmt.Errorf("load OpenAPI specification: %w", err)
 	}
 
-	return api.HandlerWithOptions(api.NewStrictHandler(healthAPI{}, nil), api.StdHTTPServerOptions{
+	application := &applicationAPI{
+		eventTypes: []api.EventType{{
+			Id:              "consultation",
+			Name:            "Консультация",
+			Description:     "Обсудим ваш вопрос на звонке.",
+			DurationMinutes: 30,
+		}},
+	}
+
+	return api.HandlerWithOptions(api.NewStrictHandler(application, nil), api.StdHTTPServerOptions{
 		Middlewares: []api.MiddlewareFunc{middleware.OapiRequestValidator(spec)},
 	}), nil
 }
 
-type healthAPI struct{}
+type applicationAPI struct {
+	eventTypes []api.EventType
+}
 
-func (healthAPI) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {
+func (*applicationAPI) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {
 	return api.GetHealth200JSONResponse{Status: api.Ok}, nil
+}
+
+func (app *applicationAPI) ListEventTypes(context.Context, api.ListEventTypesRequestObject) (api.ListEventTypesResponseObject, error) {
+	return api.ListEventTypes200JSONResponse{Items: app.eventTypes}, nil
 }

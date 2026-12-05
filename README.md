@@ -45,7 +45,7 @@ make logs
 make stop
 ```
 
-Главная страница знакомит гостя с сервисом. Ссылка «Записаться на звонок» открывает `/booking`, где пока отображается сообщение о недоступности онлайн-записи.
+Главная страница знакомит гостя с сервисом. Ссылка «Записаться на звонок» открывает каталог `/booking`. При запуске в нём доступна «Консультация» длительностью 30 минут. Каталог загружается через `GET /api/event-types`.
 
 Vite отправляет запросы `/api` на адрес из `API_URL`. Состояние API можно проверить через `GET /api/health`.
 
@@ -67,7 +67,7 @@ make preview
 | `make generate-check` | OpenAPI, Go-код и TypeScript SDK соответствуют TypeSpec. |
 | `make lint` | golangci-lint с `gofmt`, Oxlint, Oxfmt, ShellCheck и jactionlint для `check.yml`. |
 | `make typecheck` | Типы фронтенда через `tsc -b`. |
-| `make test` | `GET /api/health` возвращает `200` и JSON `{"status":"ok"}`. |
+| `make test` | HTTP-проверки состояния сервера (`GET /api/health`) и каталога (`GET /api/event-types`). |
 | `make build` | Go-сервер и фронтенд собираются. Сборка фронтенда включает проверку типов. |
 
 Чтобы применить форматирование фронтенда, выполните `make format`.

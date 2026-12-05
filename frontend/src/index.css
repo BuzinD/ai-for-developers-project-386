@@ -91,3 +91,35 @@ h1 {
   outline: 2px solid #2549a4;
   outline-offset: 4px;
 }
+
+.event-types {
+  display: grid;
+  gap: 0.875rem;
+  margin: 1.5rem 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.event-type {
+  padding: 1.25rem;
+  border: 1px solid #dfe5f1;
+  border-radius: 0.875rem;
+  background: #f7f9ff;
+  overflow-wrap: anywhere;
+}
+
+.event-type h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.event-type p {
+  max-width: none;
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+}
+
+.event-type-duration {
+  color: #2449a6;
+  font-weight: 650;
+}

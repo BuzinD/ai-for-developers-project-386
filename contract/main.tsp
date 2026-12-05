@@ -15,3 +15,31 @@ model Health {
 @route("/api/health")
 @operationId("getHealth")
 op getHealth(): Health;
+
+model EventType {
+  @minLength(1)
+  @maxLength(64)
+  @pattern("^[a-z0-9]+(?:-[a-z0-9]+)*$")
+  id: string;
+
+  @minLength(1)
+  @maxLength(100)
+  name: string;
+
+  @minLength(1)
+  @maxLength(1000)
+  description: string;
+
+  @minValue(1)
+  @maxValue(540)
+  durationMinutes: int32;
+}
+
+model EventTypeCatalog {
+  items: EventType[];
+}
+
+@get
+@route("/api/event-types")
+@operationId("listEventTypes")
+op listEventTypes(): EventTypeCatalog;
