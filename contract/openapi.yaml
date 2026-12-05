@@ -33,6 +33,42 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CreateEventTypeInput'
+  /api/bookings:
+    post:
+      operationId: createBooking
+      parameters: []
+      responses:
+        '201':
+          description: The request has succeeded and a new resource has been created as a result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: The request conflicts with the current state of the server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingInput'
+        description: The selected start time and guest contact details.
   /api/event-types:
     get:
       operationId: listEventTypes
@@ -109,10 +145,53 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Slot'
+    Booking:
+      type: object
+      required:
+        - id
+        - eventTypeId
+        - eventTypeName
+        - startAt
+        - endAt
+      properties:
+        id:
+          type: string
+        eventTypeId:
+          type: string
+        eventTypeName:
+          type: string
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
     CalendarDate:
       type: string
       pattern: ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
       description: Calendar date in the owner's time zone, formatted as YYYY-MM-DD.
+    CreateBookingInput:
+      type: object
+      required:
+        - eventTypeId
+        - startAt
+        - guestName
+        - guestEmail
+      properties:
+        eventTypeId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+        startAt:
+          type: string
+          format: date-time
+        guestName:
+          type: string
+          description: 1–100 characters after trimming leading and trailing whitespace.
+        guestEmail:
+          type: string
+          description: A single email address without a display name, up to 254 characters after trimming.
     CreateEventTypeInput:
       type: object
       required:

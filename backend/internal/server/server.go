@@ -56,6 +56,8 @@ type applicationAPI struct {
 	calendarLocation *time.Location
 	eventTypesMu     sync.RWMutex
 	eventTypes       []api.EventType
+	bookingsMu       sync.RWMutex
+	bookings         []booking
 }
 
 func (*applicationAPI) GetHealth(context.Context, api.GetHealthRequestObject) (api.GetHealthResponseObject, error) {

@@ -24,4 +24,5 @@ jobs:
           cache: false
 
       - run: mise run deps
+      - run: mise exec -- npm exec --workspace frontend -- playwright install --with-deps chromium
       - run: mise run check

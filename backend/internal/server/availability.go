@@ -23,11 +23,12 @@ func (app *applicationAPI) GetAvailability(_ context.Context, request api.GetAva
 
 	windowStart, windowEnd := app.bookingWindow()
 	duration := time.Duration(eventType.DurationMinutes) * time.Minute
+	bookings := app.bookingsSnapshot()
 	days := make([]api.AvailabilityDay, 0, bookingWindowDays)
 	for date := windowStart; date.Before(windowEnd); date = date.AddDate(0, 0, 1) {
 		days = append(days, api.AvailabilityDay{
 			Date:  date.Format(time.DateOnly),
-			Slots: slotsOn(date, duration),
+			Slots: slotsOn(date, duration, bookings),
 		})
 	}
 
@@ -67,14 +68,17 @@ func workingHours(date time.Time) (open, close time.Time, workingDay bool) {
 	return open, close, true
 }
 
-func slotsOn(date time.Time, duration time.Duration) []api.Slot {
+func slotsOn(date time.Time, duration time.Duration, bookings []booking) []api.Slot {
 	slots := []api.Slot{}
 	open, close, workingDay := workingHours(date)
 	if !workingDay {
 		return slots
 	}
 	for start := open; !start.Add(duration).After(close); start = start.Add(slotStep) {
-		slots = append(slots, api.Slot{StartAt: start.UTC(), EndAt: start.Add(duration).UTC()})
+		slot := api.Slot{StartAt: start.UTC(), EndAt: start.Add(duration).UTC()}
+		if !overlapsBooking(slot, bookings) {
+			slots = append(slots, slot)
+		}
 	}
 	return slots
 }

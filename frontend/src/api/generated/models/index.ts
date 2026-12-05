@@ -2,6 +2,8 @@
 /* eslint-disable */
 export * from './Availability';
 export * from './AvailabilityDay';
+export * from './Booking';
+export * from './CreateBookingInput';
 export * from './CreateEventTypeInput';
 export * from './ErrorResponse';
 export * from './EventType';

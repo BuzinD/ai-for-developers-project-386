@@ -3,7 +3,7 @@
 MISE ?= mise
 DAEMON ?= api
 
-.PHONY: help install deps hooks start stop status logs preview generate generate-check lint format typecheck test build check
+.PHONY: help install deps hooks start stop status logs preview generate generate-check lint format typecheck test test-e2e build check
 
 help:
 	@printf '%s\n' \
@@ -21,7 +21,8 @@ help:
 	  'make lint             Запустить линтеры' \
 	  'make format           Отформатировать фронтенд' \
 	  'make typecheck        Проверить типы фронтенда' \
-	  'make test             Запустить дымовой тест' \
+	  'make test             Запустить HTTP-тесты' \
+	  'make test-e2e         Запустить сценарии в Chromium' \
 	  'make check            Выполнить все проверки'
 
 install:
@@ -40,7 +41,7 @@ logs:
 preview:
 	$(MISE) exec -- npm run preview --workspace frontend
 
-deps generate lint typecheck test build check:
+deps generate lint typecheck test test-e2e build check:
 	$(MISE) run $@
 
 generate-check:

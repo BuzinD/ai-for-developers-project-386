@@ -19,6 +19,16 @@ import {
     AvailabilityToJSON,
 } from '../models/Availability';
 import {
+    type Booking,
+    BookingFromJSON,
+    BookingToJSON,
+} from '../models/Booking';
+import {
+    type CreateBookingInput,
+    CreateBookingInputFromJSON,
+    CreateBookingInputToJSON,
+} from '../models/CreateBookingInput';
+import {
     type CreateEventTypeInput,
     CreateEventTypeInputFromJSON,
     CreateEventTypeInputToJSON,
@@ -44,6 +54,13 @@ import {
     HealthToJSON,
 } from '../models/Health';
 
+export interface CreateBookingRequest {
+    /**
+     * The selected start time and guest contact details.
+     */
+    createBookingInput: CreateBookingInput;
+}
+
 export interface CreateEventTypeRequest {
     /**
      * 
@@ -62,6 +79,51 @@ export interface GetAvailabilityRequest {
  * 
  */
 export class DefaultApi extends runtime.BaseAPI {
+
+    /**
+     * Creates request options for createBooking without sending the request
+     */
+    async createBookingRequestOpts(requestParameters: CreateBookingRequest): Promise<runtime.RequestOpts> {
+        if (requestParameters['createBookingInput'] == null) {
+            throw new runtime.RequiredError(
+                'createBookingInput',
+                'Required parameter "createBookingInput" was null or undefined when calling createBooking().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+
+        let urlPath = `/api/bookings`;
+
+        return {
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: CreateBookingInputToJSON(requestParameters['createBookingInput']),
+        };
+    }
+
+    /**
+     */
+    async createBookingRaw(requestParameters: CreateBookingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Booking>> {
+        const requestOptions = await this.createBookingRequestOpts(requestParameters);
+        const response = await this.request(requestOptions, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => BookingFromJSON(jsonValue));
+    }
+
+    /**
+     */
+    async createBooking(requestParameters: CreateBookingRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Booking> {
+        const response = await this.createBookingRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Creates request options for createEventType without sending the request

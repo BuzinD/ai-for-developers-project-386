@@ -1,6 +1,7 @@
 import "@typespec/http";
 import "@typespec/openapi";
 import "./availability.tsp";
+import "./create-booking.tsp";
 import "./create-event-type.tsp";
 import "./errors.tsp";
 

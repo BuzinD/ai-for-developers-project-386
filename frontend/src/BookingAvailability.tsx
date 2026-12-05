@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { api } from './api/client'
-import { ResponseError, type Availability, type Slot } from './api/generated'
+import {
+  ResponseError,
+  type Availability,
+  type Booking,
+  type ErrorResponse,
+  type Slot,
+} from './api/generated'
 
 type AvailabilityState =
   | { status: 'loading' }
@@ -8,19 +14,18 @@ type AvailabilityState =
   | { status: 'not-found' }
   | { status: 'error' }
 
+type BookingState =
+  | { status: 'editing' }
+  | { status: 'submitting' }
+  | { status: 'refreshing'; message: string }
+  | { status: 'error'; message: string; refreshFailed?: boolean }
+  | { status: 'confirmed'; booking: Booking }
+
 const shortDateFormat = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
   weekday: 'short',
   day: 'numeric',
   month: 'short',
-})
-
-const longDateFormat = new Intl.DateTimeFormat('ru-RU', {
-  timeZone: 'UTC',
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
 })
 
 export default function BookingAvailability({ eventTypeId }: { eventTypeId: string }) {
@@ -61,24 +66,97 @@ export default function BookingAvailability({ eventTypeId }: { eventTypeId: stri
   return (
     <section className="booking-calendar">
       <h2>{state.eventTypeName}</h2>
-      <p>Выберите дату и время по Москве.</p>
-      <CalendarChoices calendar={state.calendar} />
+      <CalendarChoices initialCalendar={state.calendar} eventTypeId={eventTypeId} />
     </section>
   )
 }
 
-function CalendarChoices({ calendar }: { calendar: Availability }) {
+function CalendarChoices({
+  initialCalendar,
+  eventTypeId,
+}: {
+  initialCalendar: Availability
+  eventTypeId: string
+}) {
+  const [calendar, setCalendar] = useState(initialCalendar)
   const [selection, setSelection] = useState<{ date: string; slot?: Slot }>()
+  const [submission, setSubmission] = useState<BookingState>({ status: 'editing' })
   const day = calendar.days.find(({ date }) => date === selection?.date) ?? calendar.days[0]
   const slot = selection?.slot
+  const busy = submission.status === 'submitting' || submission.status === 'refreshing'
+  const refreshFailed = submission.status === 'error' && submission.refreshFailed
   const timeFormat = new Intl.DateTimeFormat('ru-RU', {
     timeZone: calendar.timeZone,
     hour: '2-digit',
     minute: '2-digit',
   })
+  const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+    timeZone: calendar.timeZone,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+
+  function formatInterval({ startAt, endAt }: Slot) {
+    return `${dateFormat.format(startAt)}, ${timeFormat.format(startAt)}–${timeFormat.format(endAt)} (МСК)`
+  }
+
+  async function refreshAvailability(message: string) {
+    setSubmission({ status: 'refreshing', message })
+    setSelection({ date: day.date })
+    try {
+      setCalendar(await api.getAvailability({ eventTypeId }))
+      setSubmission({ status: 'error', message })
+    } catch {
+      setSubmission({ status: 'error', message, refreshFailed: true })
+    }
+  }
+
+  async function bookSlot(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!slot || busy) return
+
+    const data = new FormData(event.currentTarget)
+    setSubmission({ status: 'submitting' })
+    try {
+      const booking = await api.createBooking({
+        createBookingInput: {
+          eventTypeId,
+          startAt: slot.startAt,
+          guestName: String(data.get('guestName')),
+          guestEmail: String(data.get('guestEmail')),
+        },
+      })
+      setSubmission({ status: 'confirmed', booking })
+    } catch (error) {
+      const problem: ErrorResponse | null =
+        error instanceof ResponseError ? await error.response.json().catch(() => null) : null
+      const message =
+        typeof problem?.message === 'string'
+          ? problem.message
+          : 'Не удалось подтвердить запись. Попробуйте ещё раз.'
+
+      if (problem?.code === 'slot_conflict' || problem?.code === 'invalid_slot') {
+        await refreshAvailability(message)
+        return
+      }
+      setSubmission({ status: 'error', message })
+    }
+  }
+
+  if (submission.status === 'confirmed') {
+    return (
+      <p role="status">
+        Запись подтверждена. {submission.booking.eventTypeName},{' '}
+        {formatInterval(submission.booking)}.
+      </p>
+    )
+  }
 
   return (
     <>
+      <p>Выберите дату и время по Москве.</p>
       <div className="calendar-choices" role="group" aria-label="Даты записи">
         {calendar.days.map(({ date }) => (
           <button
@@ -86,6 +164,7 @@ function CalendarChoices({ calendar }: { calendar: Availability }) {
             key={date}
             type="button"
             aria-pressed={date === day.date}
+            disabled={busy || refreshFailed}
             onClick={() => {
               if (date !== day.date) setSelection({ date })
             }}
@@ -102,19 +181,50 @@ function CalendarChoices({ calendar }: { calendar: Availability }) {
             key={availableSlot.startAt.toISOString()}
             type="button"
             aria-pressed={slot === availableSlot}
-            onClick={() => setSelection({ date: day.date, slot: availableSlot })}
+            disabled={busy || refreshFailed}
+            onClick={() => {
+              setSelection({ date: day.date, slot: availableSlot })
+              setSubmission({ status: 'editing' })
+            }}
           >
             {timeFormat.format(availableSlot.startAt)}
           </button>
         ))}
         {day.slots.length === 0 && <p role="status">На этот день свободных слотов нет.</p>}
       </div>
-      {slot && (
-        <p role="status">
-          Выбранное время — {longDateFormat.format(new Date(`${day.date}T00:00:00Z`))},{' '}
-          {timeFormat.format(slot.startAt)}–{timeFormat.format(slot.endAt)} (МСК).
-        </p>
-      )}
+      {slot && <p role="status">Выбранное время — {formatInterval(slot)}.</p>}
+      <form className="booking-form" onSubmit={bookSlot}>
+        <fieldset className="booking-fields" disabled={busy}>
+          <label>
+            Имя
+            <input name="guestName" autoComplete="name" required />
+          </label>
+          <label>
+            Email
+            <input name="guestEmail" type="email" autoComplete="email" required />
+          </label>
+        </fieldset>
+        {(submission.status === 'error' || submission.status === 'refreshing') && (
+          <p role="alert">{submission.message}</p>
+        )}
+        {submission.status === 'error' && submission.refreshFailed ? (
+          <button
+            type="button"
+            className="page-link"
+            onClick={() => void refreshAvailability(submission.message)}
+          >
+            Повторить загрузку слотов
+          </button>
+        ) : (
+          <button type="submit" className="page-link" disabled={busy || !slot}>
+            {submission.status === 'submitting'
+              ? 'Подтверждаем запись…'
+              : submission.status === 'refreshing'
+                ? 'Обновляем слоты…'
+                : 'Подтвердить запись'}
+          </button>
+        )}
+      </form>
     </>
   )
 }

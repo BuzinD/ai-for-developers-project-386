@@ -46,8 +46,12 @@ description = "Check frontend TypeScript types"
 run = "npm run typecheck --workspace frontend"
 
 [tasks.test]
-description = "Run the Go HTTP smoke test"
+description = "Run the Go HTTP tests"
 run = "go test -count=1 ./..."
+
+[tasks.test-e2e]
+description = "Run the browser scenarios against the real application"
+run = "npm run test:e2e --workspace frontend"
 
 [tasks.build]
 description = "Build the Go server and type-check and build the frontend"
@@ -57,12 +61,13 @@ run = [
 ]
 
 [tasks.check]
-description = "Check generated API code, lint, test, and build the project"
+description = "Check generated API code, lint, build, and run HTTP and browser tests"
 run = [
   { task = "generate:check" },
   { task = "lint" },
   { task = "test" },
   { task = "build" },
+  { task = "test-e2e" },
 ]
 
 [daemons.api]
