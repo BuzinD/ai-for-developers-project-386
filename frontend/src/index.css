@@ -1,37 +1,93 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #172234;
-  background: #f5f7fa;
+  color: #17213b;
+  background: #f4f6fb;
 }
 
 body {
+  box-sizing: border-box;
   margin: 0;
   min-height: 100vh;
+  min-height: 100svh;
   display: grid;
   place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at 50% 0%, #e1e9ff 0%, transparent 65%);
 }
 
-main {
-  padding: 2rem;
-  text-align: center;
+.page {
+  box-sizing: border-box;
+  width: min(100%, 42rem);
+  padding: clamp(1.75rem, 6vw, 4rem);
+  border: 1px solid #dfe5f1;
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3.5rem #213e7520;
+}
+
+.calendar-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1.5rem;
+  border-radius: 0.875rem;
+  background: #e8eeff;
+  color: #2449a6;
+}
+
+.calendar-mark::before {
+  content: '';
+  width: 1.125rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-top-width: 5px;
+  border-radius: 0.25rem;
+}
+
+.calendar-mark::after {
+  position: absolute;
+  content: '';
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 0.0625rem;
+  background: currentColor;
+  transform: translate(-0.1875rem, 0.1875rem);
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 3rem);
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 750;
   line-height: 1.1;
+  text-wrap: balance;
 }
 
-.status {
-  min-height: 1.5em;
-  margin: 1rem 0 0;
-  color: #43516a;
+.page p {
+  max-width: 34ch;
+  margin: 1rem 0 1.75rem;
+  color: #475471;
+  font-size: clamp(1rem, 2.5vw, 1.125rem);
+  line-height: 1.6;
 }
 
-.status[data-status='available'] {
-  color: #17653c;
+.page-link {
+  display: inline-block;
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.625rem;
+  background: #2549a4;
+  color: #fff;
+  font-weight: 650;
+  line-height: 1.3;
+  text-decoration: none;
 }
 
-.status[data-status='unavailable'] {
-  color: #a23524;
+.page-link:hover {
+  background: #193881;
+}
+
+.page-link:focus-visible {
+  outline: 2px solid #2549a4;
+  outline-offset: 4px;
 }

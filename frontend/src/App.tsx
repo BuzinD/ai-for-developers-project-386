@@ -1,42 +1,28 @@
-import { useEffect, useState } from 'react'
-import { Configuration, DefaultApi } from './api/generated'
+const bookingPath = '/booking'
 
-const api = new DefaultApi(new Configuration({ basePath: '' }))
+const homePage = {
+  description: 'Выберите тип встречи и удобное время для звонка. Регистрация не нужна.',
+  linkText: 'Записаться на звонок',
+  linkHref: bookingPath,
+}
 
-const statusText = {
-  loading: 'Проверяем доступность сервера…',
-  available: 'Сервер доступен',
-  unavailable: 'Не удалось связаться с сервером',
+const bookingPage = {
+  description: 'Онлайн-запись пока недоступна',
+  linkText: 'На главную',
+  linkHref: '/',
 }
 
 export default function App() {
-  const [status, setStatus] = useState<keyof typeof statusText>('loading')
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    void api
-      .getHealth({ signal: controller.signal })
-      .then(({ status }) => {
-        if (!controller.signal.aborted) {
-          setStatus(status === 'ok' ? 'available' : 'unavailable')
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setStatus('unavailable')
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
+  const page = window.location.pathname === bookingPath ? bookingPage : homePage
 
   return (
-    <main>
-      <h1>Календарь звонков</h1>
-      <p className="status" data-status={status} role="status">
-        {statusText[status]}
-      </p>
+    <main className="page">
+      <span className="calendar-mark" aria-hidden="true" />
+      <h1>Запись на звонок</h1>
+      <p>{page.description}</p>
+      <a className="page-link" href={page.linkHref}>
+        {page.linkText}
+      </a>
     </main>
   )
 }

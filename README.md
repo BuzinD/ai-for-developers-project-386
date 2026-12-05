@@ -1,4 +1,4 @@
-# Календарь звонков
+# Запись на звонок
 
 
 [![hexlet-check](https://github.com/BuzinD/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/BuzinD/ai-for-developers-project-386/actions)
@@ -45,7 +45,9 @@ make logs
 make stop
 ```
 
-Vite отправляет запросы `/api` на адрес, указанный в `API_URL`. Страница показывает состояние сервера по ответу `GET /api/health`.
+Главная страница знакомит гостя с сервисом. Ссылка «Записаться на звонок» открывает `/booking`, где пока отображается сообщение о недоступности онлайн-записи.
+
+Vite отправляет запросы `/api` на адрес из `API_URL`. Состояние API можно проверить через `GET /api/health`.
 
 `make build` сохраняет Go-бинарник в `dist/server`, а сборку фронтенда в `frontend/dist/`. Предпросмотр фронтенда доступен по адресу `http://127.0.0.1:4173`.
 
