@@ -7,11 +7,10 @@ using TypeSpec.OpenAPI;
 namespace CallCalendar;
 
 model CreateBookingInput {
-  @minLength(1)
-  @maxLength(64)
-  @pattern("^[a-z0-9]+(?:-[a-z0-9]+)*$")
-  eventTypeId: string;
+  eventTypeId: EventTypeId;
 
+  // Keep the original fractional second for booking-grid validation in Go.
+  @extension("x-go-type", "string")
   startAt: utcDateTime;
 
   @doc("1–100 characters after trimming leading and trailing whitespace.")

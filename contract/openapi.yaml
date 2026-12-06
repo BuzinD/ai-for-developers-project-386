@@ -190,13 +190,11 @@ components:
         - guestEmail
       properties:
         eventTypeId:
-          type: string
-          minLength: 1
-          maxLength: 64
-          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          $ref: '#/components/schemas/EventTypeId'
         startAt:
           type: string
           format: date-time
+          x-go-type: string
         guestName:
           type: string
           description: 1–100 characters after trimming leading and trailing whitespace.
@@ -212,10 +210,7 @@ components:
         - description
       properties:
         id:
-          type: string
-          minLength: 1
-          maxLength: 64
-          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          $ref: '#/components/schemas/EventTypeId'
         durationMinutes:
           type: integer
           format: int32
@@ -246,10 +241,7 @@ components:
         - durationMinutes
       properties:
         id:
-          type: string
-          minLength: 1
-          maxLength: 64
-          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          $ref: '#/components/schemas/EventTypeId'
         name:
           type: string
           minLength: 1
@@ -272,6 +264,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EventType'
+    EventTypeId:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
     Health:
       type: object
       required:

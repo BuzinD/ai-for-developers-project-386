@@ -187,7 +187,7 @@ function CalendarChoices({
           </label>
           <label>
             Email
-            <input name="guestEmail" type="email" autoComplete="email" required />
+            <input name="guestEmail" inputMode="email" autoComplete="email" required />
           </label>
         </fieldset>
         {(submission.status === 'error' || submission.status === 'refreshing') && (

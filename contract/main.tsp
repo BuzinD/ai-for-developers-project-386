@@ -21,11 +21,13 @@ model Health {
 @operationId("getHealth")
 op getHealth(): Health;
 
+@minLength(1)
+@maxLength(64)
+@pattern("^[a-z0-9]+(?:-[a-z0-9]+)*$")
+scalar EventTypeId extends string;
+
 model EventType {
-  @minLength(1)
-  @maxLength(64)
-  @pattern("^[a-z0-9]+(?:-[a-z0-9]+)*$")
-  id: string;
+  id: EventTypeId;
 
   @minLength(1)
   @maxLength(100)

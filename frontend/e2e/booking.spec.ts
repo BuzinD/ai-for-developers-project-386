@@ -30,7 +30,8 @@ test('an owner can create a type and see the guest booking and contact details',
   await guest.getByRole('button', { name: shortDate, exact: true }).click()
   await guest.getByRole('button', { name: '13:15', exact: true }).click()
   await guest.getByLabel('Имя').fill('Вера Тестова')
-  await guest.getByLabel('Email').fill('vera@example.com')
+  const guestEmail = '"vera test"@example.com'
+  await guest.getByLabel('Email').fill(guestEmail)
   await guest.getByRole('button', { name: 'Подтвердить запись' }).click()
   const interval = `${longDate}, 13:15–14:00 (МСК)`
   await expect(guest.getByRole('status')).toContainText('Запись подтверждена')
@@ -42,7 +43,7 @@ test('an owner can create a type and see the guest booking and contact details',
   const meeting = owner.getByRole('listitem').filter({ hasText: 'Встреча для знакомства' })
   await expect(meeting).toContainText(interval)
   await expect(meeting).toContainText('Вера Тестова')
-  await expect(meeting).toContainText('vera@example.com')
+  await expect(meeting).toContainText(guestEmail)
 })
 
 test('a guest can choose a new slot after another guest books the same time', async ({

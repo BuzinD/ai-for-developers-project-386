@@ -69,22 +69,22 @@ type CalendarDate = string
 
 // CreateBookingInput defines model for CreateBookingInput.
 type CreateBookingInput struct {
-	EventTypeId string `json:"eventTypeId"`
+	EventTypeId EventTypeId `json:"eventTypeId"`
 
 	// GuestEmail A single email address without a display name, up to 254 characters after trimming.
 	GuestEmail string `json:"guestEmail"`
 
 	// GuestName 1–100 characters after trimming leading and trailing whitespace.
-	GuestName string    `json:"guestName"`
-	StartAt   time.Time `json:"startAt"`
+	GuestName string `json:"guestName"`
+	StartAt   string `json:"startAt"`
 }
 
 // CreateEventTypeInput defines model for CreateEventTypeInput.
 type CreateEventTypeInput struct {
 	// Description 1–1000 characters after trimming leading and trailing whitespace.
-	Description     string `json:"description"`
-	DurationMinutes int32  `json:"durationMinutes"`
-	Id              string `json:"id"`
+	Description     string      `json:"description"`
+	DurationMinutes int32       `json:"durationMinutes"`
+	Id              EventTypeId `json:"id"`
 
 	// Name 1–100 characters after trimming leading and trailing whitespace.
 	Name string `json:"name"`
@@ -98,16 +98,19 @@ type ErrorResponse struct {
 
 // EventType defines model for EventType.
 type EventType struct {
-	Description     string `json:"description"`
-	DurationMinutes int32  `json:"durationMinutes"`
-	Id              string `json:"id"`
-	Name            string `json:"name"`
+	Description     string      `json:"description"`
+	DurationMinutes int32       `json:"durationMinutes"`
+	Id              EventTypeId `json:"id"`
+	Name            string      `json:"name"`
 }
 
 // EventTypeCatalog defines model for EventTypeCatalog.
 type EventTypeCatalog struct {
 	Items []EventType `json:"items"`
 }
+
+// EventTypeId defines model for EventTypeId.
+type EventTypeId = string
 
 // Health defines model for Health.
 type Health struct {
@@ -844,27 +847,27 @@ func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7FjdbuM2E30Vgt8CX3/kn2S9BVY3RTYJ2gCbouhuL9IgBSbi2OauRKrkyI43MNB36Bv2SQpStmzKdBJv",
-	"fpoWvYoYSsMz5xwOh77mmS5KrVCR5ek1t9kYC/CPBxOQOVzKXNLMjUujSzQk0c8KmPm/krDwDy8MDnnK",
-	"/9dbBewtovXWQx3BjM8TTrMSecrBmMVYFviLVuhCLeYsGalGbnIqldDTYyWOr7K8snKCt614CDkqAeYI",
-	"CFcR3hEY2u3TecIN/lZJg4Kn5yuYYcgoxKQm6aJJVl9+wIwcnDYhEXpp5xxtrunumrzLNW0K0UrXw1hG",
-	"jiXyRuuPTqSNBFCJA0/1UJsCiKc+Vsfxx5NNhXGCit7PSjwRUQc08z9AEfeIjH9onT53R9LKXwoeYmsj",
-	"WS2QLFKOsRQo5dRFmxlZktSKp80sc7iYVIzGyPRUofm/ZQ4m+6QVJqzGTygYWHZ2dnbWOT3tHB11ecJL",
-	"93/jgv163u+8vrgezDv1w/7q4UWM+EODQLiQ8USVFUW0DMUp4OotqhGNefrNIOGFVMvhXogEOp/c0l9/",
-	"8W3aaQZffhXFMarQ0nEBMt8k6IBZqUY5MnTzDIQwaC2bShrrihgwIW2Zw4wpKDBhVclIs/1XA5aNwUBG",
-	"aCyDIaFhZGRRSDXqboWw9FeIYO/P3//Y6/e3B2Q5gnB/QQlGBmTuBtOxJLQlZBhd8H7eDG25suEqjYDV",
-	"qC+9+MdNoLj8ARVbmHloakRlwK1wKlVFaAOKpKKX+zxxPpRFVfD01aDvbViP9ppwUhGO0Kyqw6M4Vz2Z",
-	"Y2LFqU3UAk8SwIlpf2yMNj+hLbWyuCl6pkW8zhZoLYxicy14PsLq/SiGpfNuNd2acs5tbe3+Df4JU7wl",
-	"w5gVIsJvEnGjDIdAkOvIad50FHdqLVay3tZf1OFimL5HyGm8icQSUOWfUDm1zrn+yC9u42fxVWwh3wfd",
-	"t325XyW/Swvxc5lpVzaeT8MVntg3n6bPtlvb6bhsaWDvu0/amn7ubnHvSTXUnlJJOdZNZc6azvLgxxOe",
-	"8AkaW59O/W6/23fr6RIVlJKn/KX/ly9jY4+8B6XsgSik6l2uJTxCL4/L2hcW5x/+VlraYMeBr48X/+F+",
-	"v18fLIpQ+RhQlrnMfJTeB1sX+pqbHZmzNQfhCfx+jMyxh5bYGCyzVZYhChRd9/Y8WU/Q26TjaK1F1TaS",
-	"ZKtb4rU4aOmNFrMHSy3ak81DK5CpcL5B796DYVgr4Dvw6jsZYAqnzKDVlcnQv3CJqFjm0/JXF3DTVU5d",
-	"Z8DBA7oibGm2QLdoJmhYpqtcMKWJVUqgseTA01pqokJ3jZBqArkUzM4UwdUC8uunhbyElGk1zGVG9dXH",
-	"o80qY1ARcwccMj1k1KQY2Hx9B9/k7mUpekxvB5fNrSrlmDm/+IJd34KdQqMlEQQZMYEEMrdd/pSbo6nW",
-	"/22NyNYY/D2QQTm8QxkiRdHQ/Y/dua2jaevx29TsRz14N64Kn33wruXVu15r2ua95nfMaK7fIQW/TLuO",
-	"xUCBhMby9PyaS4fBdTHLK1Ha6gnDUpGsZd5uLy8ekckgiR1ZfOYbbSXyuLnFbdNycc97RKIXK+xu1Pn8",
-	"rwEA",
+	"7Fjrbts2FH4Vgiuwm3xJ6g6o/gxpE2wB2mFYux9ZkAEn4rHNViI18siOGxjYO+wN9yQDKVuyJNqJm8sy",
+	"YL8sidLhdznkOfQ1T3SWa4WKLI+vuU2mmIG/PJqBTOFSppIW7j43OkdDEv2ogIX/lYSZv3hmcMxj/sWg",
+	"DjhYRRtshjqGBV9GnBY58piDMat7meFvWqELtRqzZKSauMG5VELPT5Q4uUrSwsoZ3jTja0hRCTDHQFhH",
+	"eEdgaL9PlxE3+EchDQoen9cwmyGDEKNSpIuKrL78gAk5OG1BAvLS3hxtqun2nrxLNXWNaNH1MNaRQ0Re",
+	"af3RmdQhgEoceanH2mRAPPaxek4/HnUdxhkqer/I8VQEM6Aa/wmycI7I8IfW+XN7JC3+UvAmtjaSeoJo",
+	"RTmkUsMp5y7axMicpFY8rkaZw8WkYjRFpucKzZeWOZjsk1YYsRI/oWBg2dnZ2Vnv7dve8XGfRzx3z40L",
+	"9vv5sPfy4nq07JUXh/XFs5Dwrw0C4crGU5UXFPCyac6urDrZeHUZ8UmBlk4ykGmX9hGzUk1SZOjGGQhh",
+	"0Fo2lzTVBTFgQto8hQVTkGHEipyRZocvRiyZgoGE0FgGY0LDyMgsk2rSDxH0ENZZ00Rw8Peffx0Mh9sD",
+	"shRBuF9QgpEBmbqb+VQS2hwSDE64X8ZF/Ko30b3dadjMwDrjam4NqYMp6H2u7Qk73dBni1z3rZcoDLgZ",
+	"3kpVENqGblLR80Me8QyuZFZkPH4xGkY8k6q8O6jCSUU4QVNvBHskqXq05AjtLm36KzxRA07I0RNjtPkF",
+	"ba6Vxa6ViRbhjTJDa2ESGmvB8xHq94MY1kremEoZXL1BNaEpj10OeROrB085K5rAb8AdMjhgZ5feTnFf",
+	"A0GqA0W2KvS3qvi1WTeV/TLcTkynoiXOd6O2NptFCXqfXBX69qvv41518/U3wZL0I0JK0y5bS0CFv0Ll",
+	"fD7n+iO/6ARocVl9FSLjW6C7di53azBu0z38mifabThPp9dqlvXdJffJNmp7lc+WB/aua7Ht6eeuSPee",
+	"VGPtJZWUYtlPpqxqKo9+PuURn6GxZV0b9of9oZtP56gglzzmz/0jv2CnHvkAcjkAkUk1uNwgPEFvj2Pt",
+	"Ny+XP/yNtNRRx4EvC5P/8HA4LEuSIlQ+BuR5KhMfZfDBliWi1GZP5WypQbN2v58ic+qhJTYFy2yRJIgC",
+	"Rd+9vYw2Cfo08f1Xaaq2AZKt7omX5qClV1os7o1asEdbNlOBTIHLjrwH94Zho0jsoavvgYApnDODVhcm",
+	"Qf/CJaJiiaflTy3ghouU+i4BR/eYFc1maAt0i2aGhiW6SAVTmlihBBpLDjxtUBMFurOGVDNIpWB2oQiu",
+	"VpBfPi7kNaREq3EqEyrPRx5tUhiDipgrcMj0mFFFsZHmmyt4V3avt6KHzO3GOXOrSykmLl/8hl0egJ1D",
+	"k7UQBAkxgQQytX3+mIuj2q3/XxqBpTH6dyCDcnjHsokURSX3f3bltkrT1vJb7dkPWng7x5HPLrwbvAbX",
+	"G03bclD9hRnk+gNS409p17EYyJDQWB6fX3PpMLguZn3sils9YXOriDaYt9vLiwdUskFiTxWf+EKrTZ5W",
+	"p7htXq7OeQ8o9GqG/RN1ufxnAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

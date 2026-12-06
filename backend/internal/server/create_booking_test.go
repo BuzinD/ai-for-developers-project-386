@@ -49,7 +49,7 @@ func TestCreateBookingReservesSharedCalendar(t *testing.T) {
 
 	assertBookingError(t, app, bookingRequest("consultation", "2026-12-07T10:30:00+03:00"), http.StatusConflict, "slot_conflict")
 	var adjacent map[string]any
-	postBooking(t, app, bookingRequest("consultation", "2026-12-07T11:00:00+03:00"), http.StatusCreated, &adjacent)
+	postBooking(t, app, bookingRequest("consultation", "2026-12-07T03:00:00.0000000000-05:00"), http.StatusCreated, &adjacent)
 	if adjacent["id"] == id {
 		t.Errorf("adjacent booking reused ID %q", id)
 	}
@@ -83,13 +83,14 @@ func TestCreateBookingRejectsInvalidRequest(t *testing.T) {
 
 func TestCreateBookingRejectsInvalidSlot(t *testing.T) {
 	for _, startAt := range []string{
-		"2026-12-04T10:00:00+03:00", // Same day.
-		"2026-12-21T10:00:00+03:00", // After the window.
-		"2026-12-05T10:00:00+03:00", // Weekend.
-		"2026-12-07T08:45:00+03:00", // Before opening.
-		"2026-12-07T17:45:00+03:00", // Ends after closing.
-		"2026-12-07T10:10:00+03:00", // Between grid positions.
-		"2026-12-07T10:00:01+03:00", // Off the grid by one second.
+		"2026-12-04T10:00:00+03:00",            // Same day.
+		"2026-12-21T10:00:00+03:00",            // After the window.
+		"2026-12-05T10:00:00+03:00",            // Weekend.
+		"2026-12-07T08:45:00+03:00",            // Before opening.
+		"2026-12-07T17:45:00+03:00",            // Ends after closing.
+		"2026-12-07T10:10:00+03:00",            // Between grid positions.
+		"2026-12-07T10:00:01+03:00",            // Off the grid by one second.
+		"2026-12-07T10:00:00.0000000001+03:00", // Off the grid by less than a nanosecond.
 	} {
 		t.Run(startAt, func(t *testing.T) {
 			body := bookingRequest("consultation", startAt)

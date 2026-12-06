@@ -21,6 +21,11 @@ type booking struct {
 
 func (app *applicationAPI) CreateBooking(_ context.Context, request api.CreateBookingRequestObject) (api.CreateBookingResponseObject, error) {
 	input := request.Body
+	startAt, err := time.Parse(time.RFC3339, input.StartAt)
+	if err != nil {
+		return api.CreateBooking400JSONResponse(invalidRequest("Укажите дату и время в формате RFC 3339.")), nil
+	}
+
 	guestName := strings.TrimSpace(input.GuestName)
 	if length := utf8.RuneCountInString(guestName); length == 0 || length > 100 {
 		return api.CreateBooking400JSONResponse(invalidRequest("Имя должно содержать от 1 до 100 символов.")), nil
@@ -44,12 +49,12 @@ func (app *applicationAPI) CreateBooking(_ context.Context, request api.CreateBo
 	app.bookingsMu.Lock()
 	defer app.bookingsMu.Unlock()
 
-	start := input.StartAt.In(app.calendarLocation)
+	start := startAt.In(app.calendarLocation)
 	end := start.Add(time.Duration(eventType.DurationMinutes) * time.Minute)
 	windowStart, windowEnd := app.bookingWindow()
 	open, close, workingDay := workingHours(start)
 	if start.Before(windowStart) || !start.Before(windowEnd) || !workingDay ||
-		start.Before(open) || end.After(close) || start.Sub(open)%slotStep != 0 {
+		!isWorkingHoursSlot(start, end, open, close) || hasNonzeroFractionalSecond(input.StartAt) {
 		return api.CreateBooking400JSONResponse{
 			Code:    "invalid_slot",
 			Message: "Это время недоступно для записи. Выберите другой слот.",
@@ -73,6 +78,12 @@ func (app *applicationAPI) CreateBooking(_ context.Context, request api.CreateBo
 	}
 	app.bookings = append(app.bookings, booking{details: details, guestName: guestName, guestEmail: guestEmail})
 	return api.CreateBooking201JSONResponse(details), nil
+}
+
+func hasNonzeroFractionalSecond(timestamp string) bool {
+	_, fraction, _ := strings.Cut(timestamp, ".")
+	zoneStart := strings.IndexAny(fraction, "Z+-")
+	return zoneStart >= 0 && strings.TrimLeft(fraction[:zoneStart], "0") != ""
 }
 
 func (app *applicationAPI) bookingsSnapshot() []booking {

@@ -68,14 +68,22 @@ func workingHours(date time.Time) (open, close time.Time, workingDay bool) {
 	return open, close, true
 }
 
+func isWorkingHoursSlot(start, end, open, close time.Time) bool {
+	return !start.Before(open) && !end.After(close) && start.Sub(open)%slotStep == 0
+}
+
 func slotsOn(date time.Time, duration time.Duration, bookings []booking) []api.Slot {
 	slots := []api.Slot{}
 	open, close, workingDay := workingHours(date)
 	if !workingDay {
 		return slots
 	}
-	for start := open; !start.Add(duration).After(close); start = start.Add(slotStep) {
-		slot := api.Slot{StartAt: start.UTC(), EndAt: start.Add(duration).UTC()}
+	for start := open; start.Before(close); start = start.Add(slotStep) {
+		end := start.Add(duration)
+		if !isWorkingHoursSlot(start, end, open, close) {
+			break
+		}
+		slot := api.Slot{StartAt: start.UTC(), EndAt: end.UTC()}
 		if !overlapsBooking(slot, bookings) {
 			slots = append(slots, slot)
 		}
