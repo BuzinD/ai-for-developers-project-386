@@ -2,6 +2,8 @@ node_modules/
 dist/
 *.local
 *.log
+.env
+.env.*
 .DS_Store
 /frontend/src/api/generated/.openapi-generator/
 /frontend/playwright-report/

@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: hexlet-386-call-calendar
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

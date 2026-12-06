@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!.dockerignore
+!go.mod
+!go.sum
+!backend/
+!backend/**/*.go
+!package.json
+!package-lock.json
+!frontend/
+!frontend/package.json
+!frontend/index.html
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/src/
+!frontend/src/**
